@@ -1,0 +1,15 @@
+# Account work
+- [x] Build screenshot-matched Deposit page and connect Deposit entry points; signed-in phone/PC amount entry, USD conversion and Next notice verified. Payment processing and MMK exchange rates remain unconfigured, with no balance changes.
+- [x] Fix XAUUSD/XAGUSD charts for Binance 403 responses; regression tests pass, actual COMEX candles verified for all four intervals, and signed-in phone charts render. Published-site update still requires republishing.
+- [x] Replace sample quotes with actual Swissquote Forex/metals bid/ask; verified automatic timestamp and price updates on PC and phone.
+- [ ] Confirm commercial redistribution/display rights for Swissquote public quotes before publishing (requires provider permission or applicable license).
+- [x] Add MT5-style major Forex and XAUUSD sample quotes to the indicated Funds navigation button; verify signed-in interaction, search, filters and phone/PC display.
+- [x] Add screenshot-matched KYC page and private document upload/submission; verify signed-in PC and phone flow.
+- [x] Add screenshot-matched public login logo/language header and disclaimer footer; verify PC and phone layouts.
+- [x] Replace all brand names and logo locations with VW Markets without changing other layout or behavior.
+- [x] Separate phone and laptop/PC account layouts to match their respective screenshots and verify both signed in.
+- [x] Connect signup/sign-in, optional referrals, and sign-out.
+- [x] Remove email-code fields and implement password recovery.
+- [x] Build screenshot-based My Accounts page with real account/referral data.
+- [x] Test real signup, referral linking, login/logout, privacy and phone/laptop layout.
+- [ ] Verify emailed password recovery through a received link (requires access to the recipient inbox).
