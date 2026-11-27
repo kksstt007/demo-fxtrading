@@ -29,6 +29,13 @@
       "when": 1794321149926,
       "tag": "0003_initial_schema",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1795767326308,
+      "tag": "0004_admin_roles",
+      "breakpoints": true
     }
   ]
 }
