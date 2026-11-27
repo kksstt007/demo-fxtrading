@@ -36,6 +36,13 @@
       "when": 1795767326308,
       "tag": "0004_admin_roles",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1795767744775,
+      "tag": "0005_deposit_orders",
+      "breakpoints": true
     }
   ]
 }

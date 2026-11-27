@@ -4,6 +4,7 @@ import { useState } from "react";
 import { Users, ArrowDownToLine, ArrowUpFromLine, CandlestickChart } from "lucide-react";
 import { BrandLogo } from "@/components/brand-logo";
 import { getAdminAccess } from "@/lib/admin.functions";
+import { DepositAdmin } from "@/components/admin-deposits";
 
 const accessQuery = queryOptions({ queryKey: ["admin-access"], queryFn: () => getAdminAccess() });
 const sections = [
@@ -30,6 +31,6 @@ function AdminPage() {
         {sections.map(({ name, icon: Icon }) => <button key={name} onClick={() => setActive(name)} className={`flex shrink-0 items-center gap-3 rounded-md px-3 py-2 text-sm ${active === name ? "bg-primary text-primary-foreground" : "text-muted-foreground hover:bg-muted"}`}><Icon className="size-4" />{name}</button>)}
       </nav>
     </aside>
-    <main className="flex-1 p-6"><h1 className="text-2xl font-semibold">{active}</h1></main>
+    <main className="min-w-0 flex-1 p-4 md:p-6"><h1 className="mb-4 text-2xl font-semibold">{active}</h1>{active === "Deposit" && <DepositAdmin />}</main>
   </div>;
 }

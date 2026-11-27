@@ -14,6 +14,62 @@ export type Database = {
   }
   public: {
     Tables: {
+      deposit_orders: {
+        Row: {
+          admin_note: string | null
+          amount_paid: number
+          amount_usd: number
+          created_at: string
+          currency: string
+          id: string
+          method: string
+          payer_account: string
+          payer_name: string
+          reference: string
+          reviewed_at: string | null
+          status: string
+          user_id: string
+        }
+        Insert: {
+          admin_note?: string | null
+          amount_paid: number
+          amount_usd: number
+          created_at?: string
+          currency: string
+          id?: string
+          method: string
+          payer_account: string
+          payer_name: string
+          reference: string
+          reviewed_at?: string | null
+          status?: string
+          user_id: string
+        }
+        Update: {
+          admin_note?: string | null
+          amount_paid?: number
+          amount_usd?: number
+          created_at?: string
+          currency?: string
+          id?: string
+          method?: string
+          payer_account?: string
+          payer_name?: string
+          reference?: string
+          reviewed_at?: string | null
+          status?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "deposit_orders_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       kyc_submissions: {
         Row: {
           address_path: string
@@ -131,6 +187,10 @@ export type Database = {
         Returns: boolean
       }
       invite_code_exists: { Args: { _code: string }; Returns: boolean }
+      review_deposit: {
+        Args: { _approve: boolean; _id: string; _note?: string }
+        Returns: undefined
+      }
     }
     Enums: {
       app_role: "admin" | "user"
