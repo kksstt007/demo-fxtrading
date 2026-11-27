@@ -36,7 +36,7 @@ export const reviewDeposit = createServerFn({ method: "POST" })
   .middleware([requireSupabaseAuth])
   .inputValidator((input: { id: string; approve: boolean; note?: string }) => input)
   .handler(async ({ data, context }) => {
-    const { error } = await context.supabase.rpc("review_deposit", { _id: data.id, _approve: data.approve, _note: data.note?.slice(0, 500) || undefined });
+    const { error } = await context.supabase.rpc("review_deposit", { _id: data.id, _approve: data.approve, ...(data.note?.trim() ? { _note: data.note.trim().slice(0, 500) } : {}) });
     if (error) { console.error(error); throw new Error(error.message.includes("already") ? "This order was already reviewed." : "Unable to update this order."); }
     return { ok: true };
   });
