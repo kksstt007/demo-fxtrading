@@ -24,3 +24,4 @@
 - Keep invitation validation in a shared browser-safe module with rule tests; the signup database trigger remains the authoritative validator.
 - Keep desktop account navigation in a dedicated sidebar and switch it with mobile bottom navigation at the same breakpoint; the account data and actions stay shared to avoid divergent behavior.
 - Admin access is decided by the user_roles table via has_role checked in a server function; never by client state or email in browser code.
+- Trade deductions, default-loss expiry settlement and audited admin corrections run in locked database transactions; payout deltas prevent duplicate credits and admin-managed outcomes are disclosed, never portrayed as market-derived executions.

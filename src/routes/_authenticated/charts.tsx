@@ -9,6 +9,7 @@ import { marketQuotes } from "@/lib/market-quotes";
 import { getChartData } from "@/lib/chart-data.functions";
 import { cn } from "@/lib/utils";
 import { OrderSheet, type Side } from "@/components/order-sheet";
+import { TradeHistory } from "@/components/trade-history";
 
 type Interval = "15m" | "1h" | "4h" | "1d";
 const chartQuery = (symbol: string, interval: Interval) => queryOptions({
@@ -137,6 +138,7 @@ function Charts() {
         <dt className="text-muted-foreground">Updated</dt><dd>{new Date(s.updatedAt).toLocaleString()}</dd>
       </dl>}
       </>}
+      <TradeHistory />
     </main>
 
     <nav aria-label="Chart actions" className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background">

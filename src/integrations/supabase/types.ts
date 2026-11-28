@@ -155,6 +155,112 @@ export type Database = {
           },
         ]
       }
+      trade_orders: {
+        Row: {
+          amount: number
+          created_at: string
+          decided_at: string | null
+          decided_by: string | null
+          duration: number
+          expires_at: string
+          id: string
+          outcome: string | null
+          payout: number
+          profit_rate: number
+          request_id: string
+          settled_at: string | null
+          side: string
+          status: string
+          symbol: string
+          user_id: string
+        }
+        Insert: {
+          amount: number
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          duration: number
+          expires_at: string
+          id?: string
+          outcome?: string | null
+          payout?: number
+          profit_rate: number
+          request_id: string
+          settled_at?: string | null
+          side: string
+          status?: string
+          symbol: string
+          user_id: string
+        }
+        Update: {
+          amount?: number
+          created_at?: string
+          decided_at?: string | null
+          decided_by?: string | null
+          duration?: number
+          expires_at?: string
+          id?: string
+          outcome?: string | null
+          payout?: number
+          profit_rate?: number
+          request_id?: string
+          settled_at?: string | null
+          side?: string
+          status?: string
+          symbol?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trade_orders_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trade_outcome_audit: {
+        Row: {
+          admin_id: string
+          created_at: string
+          id: string
+          new_outcome: string
+          new_payout: number
+          previous_outcome: string | null
+          previous_payout: number
+          trade_id: string
+        }
+        Insert: {
+          admin_id: string
+          created_at?: string
+          id?: string
+          new_outcome: string
+          new_payout: number
+          previous_outcome?: string | null
+          previous_payout: number
+          trade_id: string
+        }
+        Update: {
+          admin_id?: string
+          created_at?: string
+          id?: string
+          new_outcome?: string
+          new_payout?: number
+          previous_outcome?: string | null
+          previous_payout?: number
+          trade_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trade_outcome_audit_trade_id_fkey"
+            columns: ["trade_id"]
+            isOneToOne: false
+            referencedRelation: "trade_orders"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           id: string
@@ -179,6 +285,27 @@ export type Database = {
     }
     Functions: {
       count_my_referrals: { Args: never; Returns: number }
+      get_admin_trades: {
+        Args: never
+        Returns: {
+          amount: number
+          created_at: string
+          duration: number
+          email: string
+          expires_at: string
+          first_name: string
+          id: string
+          last_name: string
+          outcome: string
+          payout: number
+          profit_rate: number
+          settled_at: string
+          side: string
+          status: string
+          symbol: string
+          user_id: string
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -187,10 +314,26 @@ export type Database = {
         Returns: boolean
       }
       invite_code_exists: { Args: { _code: string }; Returns: boolean }
+      place_trade: {
+        Args: {
+          _amount: number
+          _duration: number
+          _request_id: string
+          _side: string
+          _symbol: string
+        }
+        Returns: string
+      }
       review_deposit: {
         Args: { _approve: boolean; _id: string; _note?: string }
         Returns: undefined
       }
+      set_trade_outcome: {
+        Args: { _id: string; _outcome: string }
+        Returns: undefined
+      }
+      settle_my_trades: { Args: never; Returns: undefined }
+      settle_trade_internal: { Args: { _id: string }; Returns: undefined }
     }
     Enums: {
       app_role: "admin" | "user"

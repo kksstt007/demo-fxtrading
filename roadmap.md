@@ -1,4 +1,6 @@
 # Account work
+- [ ] Add stake-based timed trades, administrator outcome selection, secure settlement and signed-in verification.
+- [ ] Make every new trade default to loss at expiry and permit audited administrator corrections after expiry; disclose this rule to traders.
 - [x] Build screenshot-matched Deposit page and connect Deposit entry points; signed-in phone/PC amount entry, USD conversion and Next notice verified. Payment processing and MMK exchange rates remain unconfigured, with no balance changes.
 - [x] Fix XAUUSD/XAGUSD charts for Binance 403 responses; regression tests pass, actual COMEX candles verified for all four intervals, and signed-in phone charts render. Published-site update still requires republishing.
 - [x] Replace sample quotes with actual Swissquote Forex/metals bid/ask; verified automatic timestamp and price updates on PC and phone.
