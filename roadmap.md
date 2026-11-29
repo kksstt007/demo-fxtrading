@@ -1,4 +1,5 @@
 # Account work
+- [ ] Replace order-by-order Trade Control with per-trader Always Win / Always Lose; verify permissions, expiry payouts and signed-in changes.
 - [ ] Add stake-based timed trades, administrator outcome selection, secure settlement and signed-in verification.
 - [ ] Make every new trade default to loss at expiry and permit audited administrator corrections after expiry; disclose this rule to traders.
 - [x] Build screenshot-matched Deposit page and connect Deposit entry points; signed-in phone/PC amount entry, USD conversion and Next notice verified. Payment processing and MMK exchange rates remain unconfigured, with no balance changes.

@@ -57,6 +57,13 @@
       "when": 1795850344992,
       "tag": "0007_default_loss_and_audited_trade_corrections",
       "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1795935360878,
+      "tag": "0008_per_trader_always_win_or_lose",
+      "breakpoints": true
     }
   ]
 }

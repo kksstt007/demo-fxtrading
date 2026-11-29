@@ -261,6 +261,70 @@ export type Database = {
           },
         ]
       }
+      trader_trade_setting_audit: {
+        Row: {
+          admin_id: string
+          created_at: string
+          id: string
+          new_mode: string
+          previous_mode: string
+          user_id: string
+        }
+        Insert: {
+          admin_id: string
+          created_at?: string
+          id?: string
+          new_mode: string
+          previous_mode: string
+          user_id: string
+        }
+        Update: {
+          admin_id?: string
+          created_at?: string
+          id?: string
+          new_mode?: string
+          previous_mode?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trader_trade_setting_audit_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      trader_trade_settings: {
+        Row: {
+          mode: string
+          updated_at: string
+          updated_by: string
+          user_id: string
+        }
+        Insert: {
+          mode?: string
+          updated_at?: string
+          updated_by: string
+          user_id: string
+        }
+        Update: {
+          mode?: string
+          updated_at?: string
+          updated_by?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "trader_trade_settings_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: true
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       user_roles: {
         Row: {
           id: string
@@ -285,6 +349,20 @@ export type Database = {
     }
     Functions: {
       count_my_referrals: { Args: never; Returns: number }
+      get_admin_traders: {
+        Args: { _offset?: number; _search?: string }
+        Returns: {
+          email: string
+          first_name: string
+          last_name: string
+          mode: string
+          pending_orders: number
+          total_count: number
+          total_orders: number
+          updated_at: string
+          user_id: string
+        }[]
+      }
       get_admin_trades: {
         Args: never
         Returns: {
@@ -306,6 +384,7 @@ export type Database = {
           user_id: string
         }[]
       }
+      get_my_trade_mode: { Args: never; Returns: string }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]
@@ -330,6 +409,10 @@ export type Database = {
       }
       set_trade_outcome: {
         Args: { _id: string; _outcome: string }
+        Returns: undefined
+      }
+      set_trader_trade_mode: {
+        Args: { _mode: string; _user_id: string }
         Returns: undefined
       }
       settle_my_trades: { Args: never; Returns: undefined }
