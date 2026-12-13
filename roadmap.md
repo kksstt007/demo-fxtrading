@@ -1,9 +1,7 @@
 # Account work
-- [ ] Match active-trade countdown and result dialogs to supplied screenshots, restore real available balance, and verify automatic expiry results.
-- [ ] Diagnose reported charts module-load failure and verify signed-in navigation.
-- [ ] Replace order-by-order Trade Control with per-trader Always Win / Always Lose; verify permissions, expiry payouts and signed-in changes.
-- [ ] Add stake-based timed trades, administrator outcome selection, secure settlement and signed-in verification.
-- [ ] Make every new trade default to loss at expiry and permit audited administrator corrections after expiry; disclose this rule to traders.
+- [x] Match active-trade countdown and result dialogs to supplied screenshots and restore real available balance; 60-second Long win (+5.25 on 35 USD) and Short loss (−35 USD) verified.
+- [x] Check reported charts module-load failure: signed-in desktop direct opening and reload pass without page errors; the user's preview tab was unavailable for inspection.
+- [x] Replace order-by-order Trade Control with per-trader Always Win / Always Lose; signed-in mode changes, expiry payouts and non-admin access denial verified.
 - [x] Build screenshot-matched Deposit page and connect Deposit entry points; signed-in phone/PC amount entry, USD conversion and Next notice verified. Payment processing and MMK exchange rates remain unconfigured, with no balance changes.
 - [x] Fix XAUUSD/XAGUSD charts for Binance 403 responses; regression tests pass, actual COMEX candles verified for all four intervals, and signed-in phone charts render. Published-site update still requires republishing.
 - [x] Replace sample quotes with actual Swissquote Forex/metals bid/ask; verified automatic timestamp and price updates on PC and phone.
