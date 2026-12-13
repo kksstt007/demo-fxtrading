@@ -8,7 +8,7 @@ import { BrandLogo } from "@/components/brand-logo";
 import { cn } from "@/lib/utils";
 import { getAccount } from "@/lib/account.functions";
 import { placeTrade } from "@/lib/trade.functions";
-import { tradeTimes, tradeReturn, validateTrade, type TradeInput } from "@/lib/trade-rules";
+import { tradeTimes, validateTrade, type TradeInput } from "@/lib/trade-rules";
 
 export type Side = "long" | "short";
 
@@ -27,7 +27,6 @@ export function OrderSheet({ side, open, onOpenChange, symbol, name, price, chan
   const balance = account.data ? Number(account.data.profile.balance) : null;
   const stake = Number(amount);
   const valid = Number.isFinite(stake) && stake >= 1 && Math.abs(stake * 100 - Math.round(stake * 100)) < 0.0001;
-  const profit = valid ? tradeReturn(stake, time, true).profit : 0;
   const mutation = useMutation({
     mutationFn: () => {
       const key = `${symbol}:${side}:${time}:${amount}`;
@@ -83,10 +82,6 @@ export function OrderSheet({ side, open, onOpenChange, symbol, name, price, chan
         <Button variant="secondary" size="icon" disabled={review || mutation.isPending} className="size-7" aria-label="Increase amount" onClick={() => setAmount(String(Math.max(1, Math.round((stake + 1) * 100) / 100)))}><Plus className="size-4" /></Button>
       </div>
 
-      <div className="mt-4 flex justify-between text-sm"><span className="text-muted-foreground">Available Balance:</span><span className="text-anniversary">{balance == null ? "--" : balance.toFixed(2)} USD</span></div>
-      <div className="mt-3 flex justify-between text-sm"><span className="text-muted-foreground">Profit if won:</span><span className="text-market-up">+{profit.toFixed(2)} USD</span></div>
-      <div className="mt-2 flex justify-between text-sm"><span className="text-muted-foreground">Loss if lost:</span><span className="text-market-down">−{valid ? stake.toFixed(2) : "0.00"} USD</span></div>
-      <p className="mt-4 border-t border-border pt-3 text-xs leading-5 text-muted-foreground">Admin-managed timed contract. Every trade defaults to a loss at expiry unless an administrator changes the result. Results are not determined by market price movement. Your full stake is at risk.</p>
       {account.error && <p role="alert" className="mt-3 text-sm text-destructive">{account.error.message}</p>}
       {mutation.error && <p role="alert" className="mt-3 text-sm text-destructive">{mutation.error.message}</p>}
       {balance != null && valid && stake > balance && <p role="alert" className="mt-3 text-sm text-destructive">Insufficient available balance.</p>}
