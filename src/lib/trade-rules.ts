@@ -2,6 +2,12 @@ import { marketQuotes } from "@/lib/market-quotes";
 
 export const tradeTimes = [{ s: 60, ror: 15 }, { s: 120, ror: 20 }, { s: 180, ror: 25 }, { s: 300, ror: 30 }] as const;
 export type TradeSide = "long" | "short";
+export type TraderModeInput = { userId: string; mode: "always_win" | "always_lose" };
+export function validateTraderMode(input: TraderModeInput) {
+  if (!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(input.userId)) return "Invalid trader.";
+  if (input.mode !== "always_win" && input.mode !== "always_lose") return "Invalid trader mode.";
+  return null;
+}
 export const defaultTradeOutcome = "loss" as const;
 export type TradeInput = { symbol: string; side: TradeSide; duration: number; amount: number; requestId: string };
 export function tradeReturn(amount: number, duration: number, won: boolean) {

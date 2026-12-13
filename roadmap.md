@@ -1,4 +1,6 @@
 # Account work
+- [ ] Match active-trade countdown and result dialogs to supplied screenshots, restore real available balance, and verify automatic expiry results.
+- [ ] Diagnose reported charts module-load failure and verify signed-in navigation.
 - [ ] Replace order-by-order Trade Control with per-trader Always Win / Always Lose; verify permissions, expiry payouts and signed-in changes.
 - [ ] Add stake-based timed trades, administrator outcome selection, secure settlement and signed-in verification.
 - [ ] Make every new trade default to loss at expiry and permit audited administrator corrections after expiry; disclose this rule to traders.

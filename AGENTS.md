@@ -25,3 +25,6 @@
 - Keep desktop account navigation in a dedicated sidebar and switch it with mobile bottom navigation at the same breakpoint; the account data and actions stay shared to avoid divergent behavior.
 - Admin access is decided by the user_roles table via has_role checked in a server function; never by client state or email in browser code.
 - Trade deductions, default-loss expiry settlement and audited admin corrections run in locked database transactions; payout deltas prevent duplicate credits and admin-managed outcomes are disclosed, never portrayed as market-derived executions.
+
+- Keep trade progress and results in TradeStatusDialog, reading server-confirmed settlements; quote references are informational and must not be presented as execution prices.
+- Use protected per-trader mode RPCs for Trade Control; changes affect active and future orders, never completed results.

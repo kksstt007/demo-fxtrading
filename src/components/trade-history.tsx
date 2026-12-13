@@ -3,11 +3,14 @@ import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { useServerFn } from "@tanstack/react-start";
 import { getMyTrades } from "@/lib/trade.functions";
 import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
+import { TradeStatusDialog } from "@/components/trade-status-dialog";
 
 export function TradeHistory() {
   const list = useServerFn(getMyTrades);
   const queryClient = useQueryClient();
   const [now, setNow] = useState(0);
+  const [selectedTrade, setSelectedTrade] = useState<string | null>(null);
   useEffect(() => {
     setNow(Date.now());
     const timer = setInterval(() => setNow(Date.now()), 1000);
@@ -26,8 +29,9 @@ export function TradeHistory() {
       const profit = Number(t.payout) - Number(t.amount);
       return <article key={t.id} className="grid grid-cols-[minmax(0,1fr)_auto] gap-3 py-3 text-sm">
         <div className="min-w-0"><p className="font-semibold">{t.symbol} <span className={cn("capitalize", t.side === "long" ? "text-market-up" : "text-market-down")}>{t.side}</span></p><p className="mt-1 text-xs text-muted-foreground">{Number(t.amount).toFixed(2)} USD · {t.duration}s · {t.profit_rate}%</p><p className="mt-1 text-xs text-muted-foreground">{new Date(t.created_at).toLocaleString()}</p></div>
-        <div className="text-right"><p className={cn("font-semibold", t.status === "won" ? "text-market-up" : t.status === "lost" ? "text-market-down" : "text-muted-foreground")}>{t.status === "pending" ? (remaining > 0 ? `${remaining}s remaining` : "Awaiting result") : t.status === "won" ? "Won" : "Lost"}</p>{t.status !== "pending" && <><p className="mt-1 font-mono tabular-nums">{profit > 0 ? "+" : ""}{profit.toFixed(2)} USD</p><p className="mt-1 text-xs text-muted-foreground">Returned: {Number(t.payout).toFixed(2)} USD</p></>}</div>
+        <div className="text-right"><p className={cn("font-semibold", t.status === "won" ? "text-market-up" : t.status === "lost" ? "text-market-down" : "text-muted-foreground")}>{t.status === "pending" ? (remaining > 0 ? `${remaining}s remaining` : "Awaiting result") : t.status === "won" ? "Won" : "Lost"}</p>{t.status !== "pending" && <><p className="mt-1 font-mono tabular-nums">{profit > 0 ? "+" : ""}{profit.toFixed(2)} USD</p><p className="mt-1 text-xs text-muted-foreground">Returned: {Number(t.payout).toFixed(2)} USD</p></>}<Button variant="ghost" size="sm" className="mt-1" onClick={() => setSelectedTrade(t.id)}>View trade</Button></div>
       </article>;
     })}</div>
+    <TradeStatusDialog tradeId={selectedTrade} entryPrice={null} latestPrice={null} digits={3} onClose={() => setSelectedTrade(null)} />
   </section>;
 }

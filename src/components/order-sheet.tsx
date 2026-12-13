@@ -9,6 +9,7 @@ import { cn } from "@/lib/utils";
 import { getAccount } from "@/lib/account.functions";
 import { placeTrade } from "@/lib/trade.functions";
 import { tradeTimes, validateTrade, type TradeInput } from "@/lib/trade-rules";
+import { TradeStatusDialog } from "@/components/trade-status-dialog";
 
 export type Side = "long" | "short";
 
@@ -19,6 +20,7 @@ export function OrderSheet({ side, open, onOpenChange, symbol, name, price, chan
   const [time, setTime] = useState(60);
   const [amount, setAmount] = useState("1");
   const [review, setReview] = useState(false);
+  const [activeTrade, setActiveTrade] = useState<{ id: string; entryPrice: number | null } | null>(null);
   const request = useRef<{ key: string; id: string } | null>(null);
   const queryClient = useQueryClient();
   const readAccount = useServerFn(getAccount);
@@ -36,17 +38,18 @@ export function OrderSheet({ side, open, onOpenChange, symbol, name, price, chan
       if (error) throw new Error(error);
       return submit({ data: input });
     },
-    onSuccess: async () => {
+    onSuccess: async (result) => {
       request.current = null;
       setReview(false);
       onOpenChange(false);
+      setActiveTrade({ id: result.id, entryPrice: price ?? null });
       await Promise.all([queryClient.invalidateQueries({ queryKey: ["my-account"] }), queryClient.invalidateQueries({ queryKey: ["my-trades"] }), queryClient.invalidateQueries({ queryKey: ["admin-trades"] })]);
     },
   });
   const up = (changePct ?? 0) >= 0;
   const isLong = side === "long";
 
-  return <Sheet open={open} onOpenChange={o => { if (mutation.isPending) return; setReview(false); mutation.reset(); onOpenChange(o); }}>
+  return <><Sheet open={open} onOpenChange={o => { if (mutation.isPending) return; setReview(false); mutation.reset(); onOpenChange(o); }}>
     <SheetContent side="bottom" className="mx-auto max-h-[90vh] max-w-lg overflow-y-auto rounded-t-2xl px-5 pb-6 pt-3">
       <div className="mx-auto mb-4 h-1 w-28 rounded-full bg-border" />
       <div className="flex items-center gap-3 border-b border-border pb-4">
@@ -82,6 +85,7 @@ export function OrderSheet({ side, open, onOpenChange, symbol, name, price, chan
         <Button variant="secondary" size="icon" disabled={review || mutation.isPending} className="size-7" aria-label="Increase amount" onClick={() => setAmount(String(Math.max(1, Math.round((stake + 1) * 100) / 100)))}><Plus className="size-4" /></Button>
       </div>
 
+      <div className="mt-4 flex justify-between text-sm"><span className="text-muted-foreground">Available Balance:</span><span className="text-anniversary">{balance == null ? "--" : balance.toFixed(2)} USD</span></div>
       {account.error && <p role="alert" className="mt-3 text-sm text-destructive">{account.error.message}</p>}
       {mutation.error && <p role="alert" className="mt-3 text-sm text-destructive">{mutation.error.message}</p>}
       {balance != null && valid && stake > balance && <p role="alert" className="mt-3 text-sm text-destructive">Insufficient available balance.</p>}
@@ -89,5 +93,5 @@ export function OrderSheet({ side, open, onOpenChange, symbol, name, price, chan
       <Button disabled={!valid || balance == null || stake > balance || mutation.isPending || account.isError} onClick={() => review ? mutation.mutate() : setReview(true)} className={cn("mt-5 h-12 w-full rounded-lg text-base font-semibold text-primary-foreground", isLong ? "bg-market-up hover:bg-market-up/90" : "bg-market-down hover:bg-market-down/90")}>{mutation.isPending ? "Placing trade…" : review ? "Confirm trade" : "Continue"}</Button>
       {review && <Button variant="ghost" className="mt-2 w-full" disabled={mutation.isPending} onClick={() => setReview(false)}>Cancel</Button>}
     </SheetContent>
-  </Sheet>;
+  </Sheet><TradeStatusDialog tradeId={activeTrade?.id ?? null} entryPrice={activeTrade?.entryPrice ?? null} latestPrice={price ?? null} digits={digits} onClose={() => setActiveTrade(null)} /></>;
 }
