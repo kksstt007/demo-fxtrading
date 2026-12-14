@@ -1,65 +1,225 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { queryOptions, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
-import { Globe, UserRound, Plus, CirclePlus, Headset, LayoutDashboard, User, ArrowLeft } from "lucide-react";
+import {
+  CandlestickChart,
+  Check,
+  ChevronRight,
+  CircleHelp,
+  Contact,
+  Copy as CopyIcon,
+  CopyPlus,
+  Eye,
+  EyeOff,
+  Headset,
+  Home,
+  Info,
+  Landmark,
+  Layers3,
+  LogOut,
+  Mail,
+  MessageSquareText,
+  Settings,
+  ShieldCheck,
+  UserRound,
+  UsersRound,
+  WalletCards,
+  type LucideIcon,
+} from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AccountSidebar } from "@/components/account-sidebar";
 import { AccountDisclaimer } from "@/components/account-disclaimer";
 import { KycUploadDialog } from "@/components/kyc-upload-dialog";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
+import { Avatar, AvatarFallback } from "@/components/ui/avatar";
+import { BrandLogo } from "@/components/brand-logo";
 import { getAccount } from "@/lib/account.functions";
 import { getKyc } from "@/lib/kyc.functions";
 import { supabase } from "@/integrations/supabase/client";
 
 const accountQuery = queryOptions({ queryKey: ["my-account"], queryFn: () => getAccount() });
 const kycQuery = queryOptions({ queryKey: ["my-kyc"], queryFn: () => getKyc() });
+const currency = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+
 export const Route = createFileRoute("/_authenticated/profile-settings")({
   loader: async ({ context }) => { await Promise.all([context.queryClient.ensureQueryData(accountQuery), context.queryClient.ensureQueryData(kycQuery)]); },
   head: () => ({ meta: [{ title: "Profile Settings & Verification — VW Markets" }, { name: "description", content: "Your VW Markets identity verification and document submission status." }, { property: "og:title", content: "Profile Settings & Verification — VW Markets" }, { property: "og:description", content: "Manage your VW Markets identity verification documents." }, { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary" }] }),
   component: ProfileSettings,
 });
 
+function MenuCard({ children, className = "" }: { children: React.ReactNode; className?: string }) {
+  return <section className={`overflow-hidden rounded-2xl border border-border/50 bg-background ${className}`}>{children}</section>;
+}
+
+function MenuButton({ icon: Icon, title, subtitle, iconClassName = "", onClick }: { icon: LucideIcon; title: string; subtitle?: string; iconClassName?: string; onClick: () => void }) {
+  return <button type="button" className="flex min-h-20 w-full items-center gap-4 px-5 py-4 text-left transition-colors hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring" onClick={onClick}>
+    <span className={`flex size-11 shrink-0 items-center justify-center rounded-full bg-secondary ${iconClassName}`}><Icon className="size-5" /></span>
+    <span className="min-w-0 flex-1"><span className="block text-base font-medium">{title}</span>{subtitle && <span className="mt-1 block text-sm leading-5 text-muted-foreground">{subtitle}</span>}</span>
+    <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+  </button>;
+}
+
 function ProfileSettings() {
-  const { data: { profile } } = useSuspenseQuery(accountQuery);
+  const { data: { profile, referrals } } = useSuspenseQuery(accountQuery);
   const { data: submission } = useSuspenseQuery(kycQuery);
   const queryClient = useQueryClient();
   const navigate = useNavigate();
   const [upload, setUpload] = useState(false);
-  const [tab, setTab] = useState("KYC");
+  const [tab, setTab] = useState("Personal Details");
+  const [settingsOpen, setSettingsOpen] = useState(false);
   const [notice, setNotice] = useState("");
   const [resetBusy, setResetBusy] = useState(false);
+  const [logoutBusy, setLogoutBusy] = useState(false);
+  const [balanceHidden, setBalanceHidden] = useState(false);
+  const [copied, setCopied] = useState(false);
   const name = [profile.first_name, profile.middle_name, profile.last_name].filter(Boolean).join(" ");
+  const displayName = name || String(profile.email).split("@")[0] || "Trader";
+  const initial = displayName.trim().charAt(0).toUpperCase() || "V";
   const accounts = () => { void navigate({ to: "/dashboard" }); };
-  async function logout() {
-    const { error } = await supabase.auth.signOut();
-    if (error) { setNotice("Unable to sign out. Please try again."); return; }
-    await queryClient.cancelQueries(); queryClient.clear(); await navigate({ to: "/", replace: true });
+  const verification = !submission
+    ? { title: "Complete Personal Information", description: "Thank you for choosing VW Markets. Please provide complete and accurate information so we can complete your identity verification and enable full access to your account." }
+    : submission.status === "pending"
+      ? { title: "Verification Pending", description: "Your documents have been submitted and are awaiting review. We will keep your current verification status visible here." }
+      : submission.status === "approved"
+        ? { title: "Identity Verified", description: "Your identity verification is complete. Your submitted documents remain securely stored." }
+        : { title: "Verification Rejected", description: "Your documents were not approved. Please contact customer service for help with your verification." };
+
+  function openSettings(selectedTab = "Personal Details") {
+    setTab(selectedTab);
+    setSettingsOpen(true);
   }
+
+  function startVerification() {
+    setSettingsOpen(false);
+    setUpload(true);
+  }
+
+  async function logout() {
+    if (logoutBusy) return;
+    setLogoutBusy(true);
+    const { error } = await supabase.auth.signOut();
+    if (error) { setNotice("Unable to sign out. Please try again."); setLogoutBusy(false); return; }
+    await queryClient.cancelQueries();
+    queryClient.clear();
+    await navigate({ to: "/", replace: true });
+  }
+
   async function resetPassword() {
     if (!profile.email) return;
     setResetBusy(true);
     const { error } = await supabase.auth.resetPasswordForEmail(profile.email, { redirectTo: `${window.location.origin}/reset-password` });
-    setNotice(error ? "Unable to send the reset email. Please try again." : "Password reset email sent."); setResetBusy(false);
+    setNotice(error ? "Unable to send the reset email. Please try again." : "Password reset email sent.");
+    setResetBusy(false);
   }
+
+  async function copyInviteCode() {
+    try {
+      await navigator.clipboard.writeText(profile.invite_code);
+      setCopied(true);
+    } catch {
+      setNotice(`Your invitation code is ${profile.invite_code}.`);
+    }
+  }
+
+  const unavailable = (service: string) => setNotice(`${service} is not connected yet.`);
+
   return <div className="account-layout min-h-screen bg-account-background pb-24 md:pb-8">
-    <AccountSidebar userName={name || String(profile.email)} onLogout={logout} onAccounts={accounts} onSelect={label => { if (label === "Deposit") { void navigate({ to: "/deposit" }); return; } setNotice(`${label} services are not connected yet.`); }} />
+    <AccountSidebar userName={name || String(profile.email)} onLogout={logout} onAccounts={accounts} onSelect={label => { if (label === "Deposit") { void navigate({ to: "/deposit" }); return; } unavailable(label); }} />
     <div className="account-content md:ml-[216px] xl:ml-[280px] 2xl:ml-[320px]">
-      <header className="border-b border-border bg-background"><div className="flex h-[74px] items-center justify-between gap-2 px-5 md:h-20 md:px-8 xl:px-12 2xl:px-[72px]"><h1 className="text-lg font-bold md:text-2xl">Profile Settings</h1><div className="flex shrink-0 gap-1"><Button variant="ghost" size="icon" aria-label="Language" onClick={() => setNotice("English")}><Globe /></Button><Button variant="ghost" size="icon" aria-label="My profile" onClick={() => setTab("Personal Details")}><UserRound /></Button><Button size="icon" className="size-9 rounded-full" aria-label="Add account" onClick={() => setNotice("Trading accounts are not connected yet.")}><Plus /></Button></div></div></header>
-      <main className="px-5 pt-8 md:px-8 xl:px-12 2xl:px-[72px]">
-        <div className="grid gap-7 md:min-h-[410px] md:grid-cols-[minmax(160px,0.8fr)_minmax(0,2.6fr)] xl:gap-12">
-          <aside className="min-w-0"><h2 className="break-words text-xl font-bold xl:text-2xl">{name}</h2><p className="mt-1 break-all text-sm text-muted-foreground">{profile.email}</p><div className="mt-6 divide-y divide-dashed divide-border text-sm"><div className="pb-4"><strong className="break-all">{profile.invite_code}</strong><p className="mt-1 text-muted-foreground">Customer</p></div><div className="py-4"><strong>Active</strong><p className="mt-1 text-muted-foreground">Status</p></div><div className="py-4"><strong>Trader</strong><p className="mt-1 text-muted-foreground">Customer Type</p></div></div></aside>
-          <div className="min-w-0"><nav aria-label="Profile settings" className="mb-6 flex flex-wrap items-center justify-between gap-2">{["Personal Details", "Contact Information", "KYC", "Security", "Two-Factor Auth", "Address Book"].map(label => <Button key={label} variant={tab === label ? "secondary" : "ghost"} className={`h-9 rounded-full px-3 text-xs font-bold ${tab === label ? "bg-foreground text-background hover:bg-foreground/90" : ""}`} onClick={() => setTab(label)}>{label}</Button>)}</nav>
-            <section className="overflow-hidden rounded-[20px] border border-border/40 bg-background"><h2 className="border-b border-border px-5 py-5 text-lg font-bold">{tab === "KYC" ? "Know Your Customer" : tab}</h2><div className="px-5 py-5">
-              {tab === "KYC" ? <><h3 className="text-xl font-bold">{!submission ? "Verification Required" : submission.status === "pending" ? "Verification Pending" : submission.status === "approved" ? "Identity Verified" : "Verification Rejected"}</h3><p className="mt-3 text-sm leading-6 text-muted-foreground">{!submission ? "To complete your account setup, please upload your proof of identity and address." : submission.status === "pending" ? "Your documents have been submitted and are awaiting review." : submission.status === "approved" ? "Your identity verification is complete." : "Your documents were not approved. Please contact support."}</p>{!submission && <Button className="mt-4 h-10 w-full rounded-full font-bold sm:max-w-[305px]" onClick={() => setUpload(true)}><CirclePlus className="size-4" />Upload Documents</Button>}{submission && <p className="mt-4 text-xs text-muted-foreground">Submitted: {new Date(submission.created_at).toLocaleDateString()}</p>}</> : tab === "Personal Details" ? <dl className="space-y-3 text-sm"><div><dt className="text-muted-foreground">Full name</dt><dd>{name || "—"}</dd></div><div><dt className="text-muted-foreground">Country / Region</dt><dd>{profile.country || "—"}</dd></div></dl> : tab === "Contact Information" ? <dl className="space-y-3 text-sm"><div><dt className="text-muted-foreground">Email</dt><dd className="break-all">{profile.email}</dd></div><div><dt className="text-muted-foreground">Phone number</dt><dd>{profile.phone || "—"}</dd></div></dl> : tab === "Security" ? <Button variant="outline" disabled={resetBusy} onClick={resetPassword}>{resetBusy ? "Sending…" : "Reset Password"}</Button> : <p className="text-sm text-muted-foreground">{tab === "Address Book" ? "No saved addresses." : "Two-factor authentication is not configured."}</p>}
-            </div></section>
+      <header className="border-b border-border/60 bg-background">
+        <div className="mx-auto flex h-20 w-full max-w-[820px] items-center justify-between gap-3 px-5 md:h-24 md:px-8">
+          <div className="flex items-center gap-1">
+            <h1 className="text-3xl font-bold tracking-tight md:text-4xl">Menu</h1>
+            <Button variant="ghost" size="icon" className="rounded-full text-muted-foreground" aria-label={balanceHidden ? "Show wallet balance" : "Hide wallet balance"} onClick={() => setBalanceHidden(value => !value)}>{balanceHidden ? <EyeOff /> : <Eye />}</Button>
+          </div>
+          <div className="flex shrink-0 gap-2">
+            <Button variant="secondary" size="icon" className="size-11 rounded-full" aria-label="Messages" onClick={() => unavailable("Messages")}><Mail /></Button>
+            <Button variant="secondary" size="icon" className="size-11 rounded-full" aria-label="Open settings" onClick={() => openSettings()}><Settings /></Button>
           </div>
         </div>
+      </header>
+
+      <main className="mx-auto w-full max-w-[820px] px-4 pt-4 md:px-8 md:pt-6">
+        <div className="space-y-3">
+          <MenuCard>
+            <button type="button" className="flex min-h-24 w-full items-center gap-4 px-5 py-5 text-left transition-colors hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring" onClick={() => openSettings()}>
+              <Avatar className="size-16 border border-border/60"><AvatarFallback className="bg-primary/10 text-2xl font-bold text-primary">{initial}</AvatarFallback></Avatar>
+              <span className="min-w-0 flex-1"><strong className="block truncate text-xl">{displayName}</strong><span className="mt-1 block truncate text-sm text-muted-foreground">@{profile.invite_code}</span></span>
+              <ChevronRight className="size-5 shrink-0 text-muted-foreground" />
+            </button>
+          </MenuCard>
+
+          <MenuCard className="px-5 py-7 text-center md:px-8">
+            <span className="mx-auto flex size-16 items-center justify-center rounded-full bg-primary/10 text-primary"><Contact className="size-8" /></span>
+            <h2 className="mt-5 text-2xl font-bold leading-tight md:text-3xl">{verification.title}</h2>
+            <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-muted-foreground md:text-base">{verification.description}</p>
+            {!submission && <Button className="mt-6 h-12 w-full rounded-xl text-base font-bold" onClick={startVerification}>Verify Your Identity</Button>}
+            {submission?.status === "pending" && <Button className="mt-6 h-12 w-full rounded-xl text-base font-bold" disabled>Verification Pending</Button>}
+            {submission?.status === "rejected" && <Button variant="outline" className="mt-6 h-12 w-full rounded-xl text-base font-bold" onClick={() => unavailable("Customer Service")}>Contact Customer Service</Button>}
+          </MenuCard>
+
+          <MenuCard>
+            <MenuButton icon={WalletCards} title="Wallet Balance" subtitle={balanceHidden ? "•••••• USD" : `${currency.format(Number(profile.balance))} USD`} iconClassName="text-market-up" onClick={() => { void navigate({ to: "/deposit" }); }} />
+          </MenuCard>
+
+          <MenuCard>
+            <MenuButton icon={CopyPlus} title="Copy Trading" subtitle="Follow experienced traders" iconClassName="text-primary" onClick={() => unavailable("Copy Trading")} />
+          </MenuCard>
+
+          <MenuCard>
+            <MenuButton icon={Landmark} title="Receiving Accounts" subtitle="Manage your linked bank accounts and digital wallets for payouts." iconClassName="text-quote-bid" onClick={() => unavailable("Receiving Accounts")} />
+          </MenuCard>
+
+          <MenuCard>
+            <div className="flex min-h-20 items-center gap-4 px-5 py-4">
+              <span className="flex size-11 shrink-0 items-center justify-center rounded-full bg-secondary text-primary"><UsersRound className="size-5" /></span>
+              <div className="min-w-0 flex-1"><h2 className="text-base font-medium">My Referrals</h2><p className="mt-1 text-sm text-muted-foreground">{referrals} invited {referrals === 1 ? "user" : "users"} · {profile.invite_code}</p></div>
+              <Button variant="secondary" size="icon" className="size-11 shrink-0 rounded-full" aria-label="Copy invitation code" onClick={copyInviteCode}>{copied ? <Check /> : <CopyIcon />}</Button>
+            </div>
+          </MenuCard>
+
+          <MenuCard className="divide-y divide-border/60">
+            <MenuButton icon={Headset} title="Customer Service" onClick={() => unavailable("Customer Service")} />
+            <MenuButton icon={ShieldCheck} title="Fraud Prevention" onClick={() => setNotice("Never share your password or verification codes. VW Markets support will never ask for them.")} />
+            <MenuButton icon={MessageSquareText} title="Suggestions and Feedback" onClick={() => unavailable("Suggestions and Feedback")} />
+            <MenuButton icon={CircleHelp} title="Help Center" onClick={() => unavailable("Help Center")} />
+          </MenuCard>
+
+          <MenuCard><MenuButton icon={Settings} title="Settings" onClick={() => openSettings()} /></MenuCard>
+          <MenuCard><MenuButton icon={Info} title="About Us" onClick={() => setNotice("VW Markets Limited is registered in Seychelles and authorized by the Financial Services Authority under License Number SD062.")} /></MenuCard>
+        </div>
+
+        <div className="my-8 flex items-center justify-center gap-4 text-muted-foreground/50" aria-label="VW Markets"><span className="h-px w-10 bg-border" /><BrandLogo className="h-10 w-16 grayscale" /><span className="h-px w-10 bg-border" /></div>
         <AccountDisclaimer />
       </main>
     </div>
-    <Button className="fixed bottom-24 right-5 z-20 size-12 rounded-full shadow-lg md:bottom-8 md:right-6 md:size-14" aria-label="Support" onClick={() => setNotice("Support services are not connected yet.")}><Headset /></Button>
-    <nav aria-label="Account navigation" className="fixed inset-x-0 bottom-0 z-20 flex h-16 items-center justify-around border-t border-border bg-background md:hidden"><Button variant="ghost" size="icon" aria-label="My Accounts" onClick={accounts}><LayoutDashboard /></Button><Button variant="ghost" size="icon" aria-label="Back to accounts" onClick={accounts}><ArrowLeft /></Button><Button variant="ghost" size="icon" aria-label="My profile" className="text-primary" onClick={() => setTab("KYC")}><User /></Button></nav>
+
+    <nav aria-label="Account navigation" className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background/95 backdrop-blur-lg md:hidden">
+      <div className="mx-auto flex h-16 max-w-xl items-center justify-around">
+        <Button variant="ghost" size="icon" aria-label="My Accounts" onClick={accounts}><Home /></Button>
+        <Button variant="ghost" size="icon" aria-label="Charts" onClick={() => { void navigate({ to: "/charts" }); }}><CandlestickChart /></Button>
+        <Button variant="ghost" size="icon" aria-label="Quotes" onClick={() => { void navigate({ to: "/quotes" }); }}><Layers3 /></Button>
+        <Button variant="ghost" size="icon" aria-label="Copy Trading" onClick={() => unavailable("Copy Trading")}><CopyPlus /></Button>
+        <Button variant="ghost" size="icon" aria-label="My profile" aria-current="page" className="text-primary" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}><UserRound /></Button>
+      </div>
+    </nav>
+
+    <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
+      <DialogContent className="max-h-[90dvh] w-[calc(100%-32px)] max-w-2xl overflow-y-auto rounded-2xl p-5 md:p-6">
+        <DialogHeader><DialogTitle>Profile Settings</DialogTitle><DialogDescription>Manage your personal information, verification and account security.</DialogDescription></DialogHeader>
+        <nav aria-label="Profile settings" className="flex flex-wrap gap-2">{["Personal Details", "Contact Information", "KYC", "Security", "Two-Factor Auth", "Address Book"].map(label => <Button key={label} variant={tab === label ? "default" : "outline"} size="sm" className="rounded-full" onClick={() => setTab(label)}>{label}</Button>)}</nav>
+        <section className="rounded-xl border border-border/60 p-4 text-sm">
+          {tab === "Personal Details" ? <dl className="space-y-4"><div><dt className="text-muted-foreground">Full name</dt><dd className="mt-1 font-medium">{name || "—"}</dd></div><div><dt className="text-muted-foreground">Country / Region</dt><dd className="mt-1 font-medium">{profile.country || "—"}</dd></div><div><dt className="text-muted-foreground">Customer ID</dt><dd className="mt-1 break-all font-medium">{profile.invite_code}</dd></div></dl>
+            : tab === "Contact Information" ? <dl className="space-y-4"><div><dt className="text-muted-foreground">Email</dt><dd className="mt-1 break-all font-medium">{profile.email}</dd></div><div><dt className="text-muted-foreground">Phone number</dt><dd className="mt-1 font-medium">{profile.phone || "—"}</dd></div></dl>
+              : tab === "KYC" ? <div><h3 className="text-base font-bold">{verification.title}</h3><p className="mt-2 leading-6 text-muted-foreground">{verification.description}</p>{!submission && <Button className="mt-4" onClick={startVerification}>Upload Documents</Button>}{submission && <p className="mt-4 text-xs text-muted-foreground">Submitted: {new Date(submission.created_at).toLocaleDateString()}</p>}</div>
+                : tab === "Security" ? <Button variant="outline" disabled={resetBusy} onClick={resetPassword}>{resetBusy ? "Sending…" : "Reset Password"}</Button>
+                  : <p className="text-muted-foreground">{tab === "Address Book" ? "No saved addresses." : "Two-factor authentication is not configured."}</p>}
+        </section>
+        <Button variant="outline" className="w-full" disabled={logoutBusy} onClick={logout}><LogOut />{logoutBusy ? "Signing out…" : "Sign Out"}</Button>
+      </DialogContent>
+    </Dialog>
+
     <KycUploadDialog open={upload} onOpenChange={setUpload} onSubmitted={async () => { await queryClient.invalidateQueries({ queryKey: ["my-kyc"] }); }} />
-    <Dialog open={!!notice} onOpenChange={value => { if (!value) setNotice(""); }}><DialogContent className="max-w-sm"><DialogHeader><DialogTitle>VW Markets</DialogTitle><DialogDescription>{notice}</DialogDescription></DialogHeader></DialogContent></Dialog>
+    <Dialog open={!!notice} onOpenChange={value => { if (!value) setNotice(""); }}><DialogContent className="w-[calc(100%-32px)] max-w-sm rounded-2xl"><DialogHeader><DialogTitle>VW Markets</DialogTitle><DialogDescription className="leading-6">{notice}</DialogDescription></DialogHeader></DialogContent></Dialog>
   </div>;
 }
