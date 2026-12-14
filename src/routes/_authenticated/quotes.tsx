@@ -1,7 +1,8 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { queryOptions, useSuspenseQuery } from "@tanstack/react-query";
-import { ArrowLeft, Search, ChevronDown, ChevronUp, LayoutDashboard, CandlestickChart, ChartNoAxesCombined, User, Ellipsis } from "lucide-react";
+import { ArrowLeft, Search, ChevronDown, ChevronUp } from "lucide-react";
+import { AccountMobileNav } from "@/components/account-mobile-nav";
 import { Button } from "@/components/ui/button";
 import { filterQuotes } from "@/lib/market-quotes";
 import { getLiveQuotes } from "@/lib/market-quotes.functions";
@@ -58,6 +59,6 @@ function Quotes() {
       </div>)}</div>
       {quotes.length === 0 && <p role="status" className="px-4 py-12 text-center text-sm text-muted-foreground">No symbols found</p>}
     </main>
-    <nav aria-label="Account navigation" className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background md:hidden"><div className="mx-auto flex h-16 max-w-5xl items-center justify-around">{[{ icon: LayoutDashboard, name: "My Accounts" }, { icon: ChartNoAxesCombined, name: "Funds" }, { icon: CandlestickChart, name: "Downloads" }, { icon: User, name: "My profile" }, { icon: Ellipsis, name: "More" }].map(({ icon: Icon, name }) => <Button key={name} variant="ghost" size="icon" aria-label={name} aria-current={name === "Funds" ? "page" : undefined} className={name === "Funds" ? "text-primary" : "text-foreground"} onClick={() => { if (name === "Funds") return; navigate({ to: name === "Downloads" ? "/charts" : name === "My profile" ? "/profile-settings" : "/dashboard" }); }}><Icon className="size-5" /></Button>)}</div></nav>
+    <AccountMobileNav />
   </div>;
 }

@@ -2,7 +2,6 @@ import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { queryOptions, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState } from "react";
 import {
-  CandlestickChart,
   Check,
   ChevronRight,
   CircleHelp,
@@ -12,22 +11,20 @@ import {
   Eye,
   EyeOff,
   Headset,
-  Home,
   Info,
   Landmark,
-  Layers3,
   LogOut,
   Mail,
   MessageSquareText,
   Settings,
   ShieldCheck,
-  UserRound,
   UsersRound,
   WalletCards,
   type LucideIcon,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { AccountSidebar } from "@/components/account-sidebar";
+import { AccountMobileNav } from "@/components/account-mobile-nav";
 import { AccountDisclaimer } from "@/components/account-disclaimer";
 import { KycUploadDialog } from "@/components/kyc-upload-dialog";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
@@ -194,15 +191,7 @@ function ProfileSettings() {
       </main>
     </div>
 
-    <nav aria-label="Account navigation" className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background/95 backdrop-blur-lg md:hidden">
-      <div className="mx-auto flex h-16 max-w-xl items-center justify-around">
-        <Button variant="ghost" size="icon" aria-label="My Accounts" onClick={accounts}><Home /></Button>
-        <Button variant="ghost" size="icon" aria-label="Charts" onClick={() => { void navigate({ to: "/charts" }); }}><CandlestickChart /></Button>
-        <Button variant="ghost" size="icon" aria-label="Quotes" onClick={() => { void navigate({ to: "/quotes" }); }}><Layers3 /></Button>
-        <Button variant="ghost" size="icon" aria-label="Copy Trading" onClick={() => unavailable("Copy Trading")}><CopyPlus /></Button>
-        <Button variant="ghost" size="icon" aria-label="My profile" aria-current="page" className="text-primary" onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}><UserRound /></Button>
-      </div>
-    </nav>
+    <AccountMobileNav />
 
     <Dialog open={settingsOpen} onOpenChange={setSettingsOpen}>
       <DialogContent className="max-h-[90dvh] w-[calc(100%-32px)] max-w-2xl overflow-y-auto rounded-2xl p-5 md:p-6">

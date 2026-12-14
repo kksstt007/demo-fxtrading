@@ -1,7 +1,8 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { useEffect, useState } from "react";
 import { queryOptions, useQuery } from "@tanstack/react-query";
-import { ArrowLeft, ChevronDown, Star, Ellipsis, LayoutGrid, CircleDollarSign, LineChart as LineIcon } from "lucide-react";
+import { ArrowLeft, ChevronDown, Star, LineChart as LineIcon } from "lucide-react";
+import { AccountMobileNav } from "@/components/account-mobile-nav";
 import { Button } from "@/components/ui/button";
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
 import { CandleChart, type Indicator } from "@/components/candle-chart";
@@ -62,7 +63,7 @@ function Charts() {
   const askQty = data?.book.asks.reduce((a, b) => a + (b.qty ?? 0), 0) ?? 0;
   const bidPct = bidQty + askQty > 0 ? (bidQty / (bidQty + askQty)) * 100 : null;
 
-  return <div className="flex min-h-screen flex-col bg-background pb-20 text-foreground">
+  return <div className="flex min-h-screen flex-col bg-background pb-40 text-foreground md:pb-20">
     <header className="mx-auto flex h-14 w-full max-w-5xl items-center gap-2 px-2">
       <Button variant="ghost" size="icon" aria-label="Back to My Accounts" onClick={() => navigate({ to: "/dashboard" })}><ArrowLeft className="size-5" /></Button>
       <DropdownMenu>
@@ -141,14 +142,13 @@ function Charts() {
       <TradeHistory />
     </main>
 
-    <nav aria-label="Chart actions" className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background">
-      <div className="mx-auto flex h-[68px] max-w-5xl items-center gap-2 px-2">
-        {[{ icon: Ellipsis, name: "More", to: "/dashboard" as const }, { icon: LayoutGrid, name: "Hub", to: "/quotes" as const }, { icon: CircleDollarSign, name: "Spot", to: "/quotes" as const }].map(({ icon: Icon, name, to }) =>
-          <button key={name} onClick={() => navigate({ to })} className="flex w-12 shrink-0 flex-col items-center text-[11px]"><Icon className="size-5" />{name}</button>)}
+    <nav aria-label="Chart actions" className="fixed inset-x-0 bottom-16 z-20 border-t border-border bg-background md:bottom-0">
+      <div className="mx-auto flex h-[68px] max-w-5xl items-center gap-3 px-4">
         <Button className="h-12 flex-1 rounded-lg bg-market-up text-base font-semibold text-primary-foreground hover:bg-market-up/90" aria-label="Long" onClick={() => { setLastSide("long"); setOrderSide("long"); }}>Long</Button>
         <Button className="h-12 flex-1 rounded-lg bg-market-down text-base font-semibold text-primary-foreground hover:bg-market-down/90" aria-label="Short" onClick={() => { setLastSide("short"); setOrderSide("short"); }}>Short</Button>
       </div>
     </nav>
+    <AccountMobileNav />
     <OrderSheet open={orderSide != null} onOpenChange={o => !o && setOrderSide(null)} side={orderSide ?? lastSide} symbol={symbol} name={instrument.name} price={data?.stats.last} changePct={data?.stats.changePct} digits={d} />
     <span className="sr-only"><LineIcon /></span>
   </div>;

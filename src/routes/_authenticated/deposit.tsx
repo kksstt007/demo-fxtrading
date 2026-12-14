@@ -1,7 +1,8 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { queryOptions, useQueryClient, useSuspenseQuery } from "@tanstack/react-query";
 import { useState, type FormEvent } from "react";
-import { ArrowLeft, Headset, Info, LayoutDashboard, ChartNoAxesCombined, CandlestickChart, User, Ellipsis } from "lucide-react";
+import { ArrowLeft, Headset, Info } from "lucide-react";
+import { AccountMobileNav } from "@/components/account-mobile-nav";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
@@ -108,10 +109,7 @@ function Deposit() {
         <section className="max-w-5xl py-8" aria-label="My deposit orders"><h2 className="mb-3 text-sm font-semibold">My deposit orders</h2>{deposits.length === 0 ? <p className="text-xs text-muted-foreground">No deposit orders yet.</p> : <ul className="divide-y divide-border rounded-md border border-border">{deposits.map(d => <li key={d.id} className="flex items-center justify-between gap-3 p-3 text-xs"><div><p className="font-medium">{Number(d.amount_usd).toFixed(2)} USD · {d.method}</p><p className="text-muted-foreground">{new Date(d.created_at).toLocaleString()}{d.admin_note ? ` · ${d.admin_note}` : ""}</p></div><span className={`rounded-full px-2 py-0.5 font-medium ${d.status === "approved" ? "bg-primary/10 text-primary" : d.status === "rejected" ? "bg-destructive/10 text-destructive" : "bg-muted text-muted-foreground"}`}>{d.status}</span></li>)}</ul>}</section>
       </main>
     </div>
-    <nav aria-label="Account navigation" className="fixed inset-x-0 bottom-0 z-20 flex h-16 items-center justify-around border-t border-border bg-background md:hidden">
-      {[{ icon: LayoutDashboard, label: "My Accounts", to: "/dashboard" }, { icon: ChartNoAxesCombined, label: "Market", to: "/quotes" }, { icon: CandlestickChart, label: "Trade", to: "/charts" }, { icon: User, label: "My profile", to: "/profile-settings" }].map(({ icon: Icon, label, to }) => <Button key={label} variant="ghost" size="icon" aria-label={label} onClick={() => navigate({ to })}><Icon className="size-5" /></Button>)}
-      <Button variant="ghost" size="icon" aria-label="More" onClick={accounts}><Ellipsis className="size-5" /></Button>
-    </nav>
+    <AccountMobileNav />
     <Dialog open={!!notice} onOpenChange={open => { if (!open) setNotice(""); }}><DialogContent className="max-w-sm"><DialogHeader><DialogTitle>VW Markets</DialogTitle><DialogDescription>{notice}</DialogDescription></DialogHeader></DialogContent></Dialog>
   </div>;
 }

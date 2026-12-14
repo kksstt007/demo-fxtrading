@@ -1,7 +1,7 @@
 import { createFileRoute, useNavigate } from "@tanstack/react-router";
 import { queryOptions, useSuspenseQuery, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
-import { Globe, UserRound, Plus, Eye, EyeOff, Info, Headset, LayoutDashboard, CandlestickChart, ChartNoAxesCombined, User, Ellipsis, Copy, LogOut, ShieldHalf } from "lucide-react";
+import { Globe, UserRound, Plus, Eye, EyeOff, Info, Headset, Copy, LogOut, ShieldHalf } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { getAccount } from "@/lib/account.functions";
@@ -11,6 +11,7 @@ import devices from "@/assets/copy-trading.jpg";
 import { BrandLogo } from "@/components/brand-logo";
 import { AccountDisclaimer } from "@/components/account-disclaimer";
 import { AccountSidebar } from "@/components/account-sidebar";
+import { AccountMobileNav } from "@/components/account-mobile-nav";
 
 const accountQuery = queryOptions({ queryKey: ["my-account"], queryFn: () => getAccount() });
 export const Route = createFileRoute("/_authenticated/dashboard")({
@@ -84,9 +85,7 @@ function Dashboard() {
     </main>
     </div>
     <Button className="fixed bottom-24 right-5 z-20 h-12 w-12 rounded-full shadow-lg md:bottom-8 md:right-6 md:h-14 md:w-14 [&_svg]:size-6" aria-label="Support" onClick={() => show("Support")}><Headset /></Button>
-    <nav aria-label="Account navigation" className="fixed inset-x-0 bottom-0 z-20 border-t border-border bg-background/95 backdrop-blur-lg md:hidden">
-      <div className="mx-auto flex h-16 max-w-5xl items-center justify-around">{[{ icon: LayoutDashboard, name: "My Accounts" }, { icon: ChartNoAxesCombined, name: "Funds" }, { icon: CandlestickChart, name: "Downloads" }, { icon: User, name: "My profile" }, { icon: Ellipsis, name: "More" }].map(({ icon: Icon, name }) => <Button key={name} variant="ghost" size="icon" aria-label={name} aria-current={name === "My Accounts" ? "page" : undefined} className={name === "My Accounts" ? "text-primary" : "text-foreground"} onClick={() => name === "My Accounts" ? window.scrollTo({ top: 0, behavior: "smooth" }) : show(name)}><Icon className="size-5" /></Button>)}</div>
-    </nav>
+    <AccountMobileNav />
     <Dialog open={!!dialog} onOpenChange={open => { if (!open) setDialog(""); }}><DialogContent className="max-w-sm"><DialogHeader><DialogTitle>{dialog}</DialogTitle><DialogDescription>{dialog === "My profile" || dialog === "More" ? "Your account and invitations" : dialog === "Language" ? "English" : "Identity verification and trading services are not connected yet. No payment or document will be collected."}</DialogDescription></DialogHeader>
       {(dialog === "My profile" || dialog === "More") && <div className="space-y-4 text-sm"><p className="font-semibold">{[profile.first_name, profile.middle_name, profile.last_name].filter(Boolean).join(" ")}</p><p className="break-all">{profile.email}</p><div className="border-y border-border py-4"><p className="text-muted-foreground">Your invitation code</p><div className="mt-1 flex items-center justify-between"><strong className="text-2xl" data-testid="invite-code">{profile.invite_code}</strong><Button variant="outline" size="icon" aria-label="Copy invitation code" onClick={async () => { try { await navigator.clipboard.writeText(profile.invite_code); setCopied(true); } catch { setError("Unable to copy. Please copy the code manually."); } }}><Copy /></Button></div>{copied && <p role="status">Copied</p>}<p className="mt-3">Invited users: <strong data-testid="referral-count">{referrals}</strong></p></div><Button variant="outline" className="w-full" disabled={busy} onClick={logout}><LogOut />{busy ? "Signing out…" : "Sign Out"}</Button></div>}
       {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
