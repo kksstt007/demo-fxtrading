@@ -9,7 +9,6 @@ import { supabase } from "@/integrations/supabase/client";
 import bg from "@/assets/login-bg.jpg";
 import devices from "@/assets/copy-trading.jpg";
 import { BrandLogo } from "@/components/brand-logo";
-import { AccountDisclaimer } from "@/components/account-disclaimer";
 import { AccountSidebar } from "@/components/account-sidebar";
 import { AccountMobileNav } from "@/components/account-mobile-nav";
 
@@ -81,7 +80,6 @@ function Dashboard() {
         <p className="mt-4 text-sm leading-5 text-muted-foreground"><Info className="mr-1 inline h-3.5 w-3.5" />Verification usually only takes a few minutes. Please prepare a valid identity document in advance.</p>
         <Button className="mt-5 h-12 rounded-full px-6 font-bold" onClick={() => navigate({ to: "/profile-settings" })}>Verify Now</Button>
       </section>
-      <AccountDisclaimer />
     </main>
     </div>
     <Button className="fixed bottom-24 right-5 z-20 h-12 w-12 rounded-full shadow-lg md:bottom-8 md:right-6 md:h-14 md:w-14 [&_svg]:size-6" aria-label="Support" onClick={() => show("Support")}><Headset /></Button>

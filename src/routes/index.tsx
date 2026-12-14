@@ -5,7 +5,6 @@ import { Button } from "@/components/ui/button";
 import { supabase } from "@/integrations/supabase/client";
 import { checkInviteCode } from "@/lib/signup-validation";
 import { BrandLogo } from "@/components/brand-logo";
-import { LoginDisclaimer } from "@/components/login-disclaimer";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { loginText, type LoginLanguage } from "@/lib/login-language";
 import bg from "@/assets/login-bg.jpg";
@@ -148,7 +147,6 @@ function Index() {
           )}
         </div>
       </main>
-      <LoginDisclaimer />
       </div>
     </div>
   );

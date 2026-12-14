@@ -25,7 +25,6 @@ import {
 import { Button } from "@/components/ui/button";
 import { AccountSidebar } from "@/components/account-sidebar";
 import { AccountMobileNav } from "@/components/account-mobile-nav";
-import { AccountDisclaimer } from "@/components/account-disclaimer";
 import { KycUploadDialog } from "@/components/kyc-upload-dialog";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
@@ -187,7 +186,6 @@ function ProfileSettings() {
         </div>
 
         <div className="my-8 flex items-center justify-center gap-4 text-muted-foreground/50" aria-label="VW Markets"><span className="h-px w-10 bg-border" /><BrandLogo className="h-10 w-16 grayscale" /><span className="h-px w-10 bg-border" /></div>
-        <AccountDisclaimer />
       </main>
     </div>
 
