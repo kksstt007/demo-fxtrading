@@ -1,4 +1,5 @@
 # Account work
+- [x] Fit sign-in and registration across phone/desktop sizes and both languages; verify pending indicators, disabled controls and recovery with intercepted failed requests (no new accounts created).
 - [x] Match active-trade countdown and result dialogs to supplied screenshots and restore real available balance; 60-second Long win (+5.25 on 35 USD) and Short loss (−35 USD) verified.
 - [x] Check reported charts module-load failure: signed-in desktop direct opening and reload pass without page errors; the user's preview tab was unavailable for inspection.
 - [x] Replace order-by-order Trade Control with per-trader Always Win / Always Lose; signed-in mode changes, expiry payouts and non-admin access denial verified.

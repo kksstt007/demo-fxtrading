@@ -27,3 +27,5 @@
 
 - Keep trade progress and results in TradeStatusDialog, reading server-confirmed settlements; quote references are informational and must not be presented as execution prices.
 - Use protected per-trader mode RPCs for Trade Control; changes affect active and future orders, never completed results.
+
+- Keep auth form pending indicators tied to their existing request state and disable the form fieldset while pending, so progress stays accurate and in-flight inputs cannot change.
