@@ -17,7 +17,7 @@
 - Store KYC documents in a private user-scoped storage bucket with immutable submitted files; read submission status through authenticated server functions and never equate submission with approval.
 - Use the shared BrandLogo component for all brand marks so asset changes stay consistent without affecting surrounding layouts.
 - Keep public login translations in a browser-safe dictionary so language selection cannot change authentication behavior or account-page presentation.
-- Keep sign-in and signup in the same public index panel; private account pages live under the client-only `_authenticated` layout to avoid SSR session redirects.
+- Keep public account entry wallet-only through the `custom:app-oidc` Sign-In with Ethereum provider; automatic first sign-up and repeat sign-in stay in Lovable Cloud Auth so existing user IDs, profile triggers and RLS remain unchanged. Keep administrator email/password sign-in separate from the public wallet panel.
 - Read private account data through authenticated server functions and TanStack Query loaders; keep browser auth operations on the generated client.
 - Profile updates may change personal fields only, never balances, referral ownership or invite codes, to prevent user-controlled account data.
 - Keep invitation validation in a shared browser-safe module with rule tests; the signup database trigger remains the authoritative validator.
