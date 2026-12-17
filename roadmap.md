@@ -1,5 +1,6 @@
 # Account work
-- [ ] Replace public email registration with Sign-In with Ethereum wallet access; preserve admin email access and verify the complete wallet flow after the one-time OIDC provider settings are saved.
+- [x] Replace public login/register with wallet-only entry and preserve separate admin email access; verify phone/desktop fit and both languages.
+- [ ] Enable the Sign-In with Ethereum OIDC provider in Lovable Cloud authentication settings, then verify real ImToken first sign-up and repeat sign-in. Browser check confirms the provider is not enabled; requires the owner's provider client ID/secret in authentication settings, not chat.
 - [x] Fit sign-in and registration across phone/desktop sizes and both languages; verify pending indicators, disabled controls and recovery with intercepted failed requests (no new accounts created).
 - [x] Match active-trade countdown and result dialogs to supplied screenshots and restore real available balance; 60-second Long win (+5.25 on 35 USD) and Short loss (−35 USD) verified.
 - [x] Check reported charts module-load failure: signed-in desktop direct opening and reload pass without page errors; the user's preview tab was unavailable for inspection.

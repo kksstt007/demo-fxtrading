@@ -65,7 +65,7 @@ function Index() {
 
   return (
     <div className="relative min-h-dvh w-full bg-background">
-      <img src={bg} alt="" width={1920} height={1088} className="fixed inset-0 h-full w-full object-cover" />
+      <img src={bg} alt="" fetchPriority="high" width={1920} height={1088} className="fixed inset-0 h-full w-full object-cover" />
       <div className="relative flex min-h-dvh flex-col" lang={language}>
         <header className="mx-auto grid w-full max-w-[1640px] grid-cols-[minmax(0,1fr)_auto] items-center gap-2 px-4 py-3 text-login-foreground sm:px-10 lg:px-[7%]">
           <div className="flex min-w-0 items-center gap-2">

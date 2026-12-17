@@ -2,6 +2,16 @@ export type LoginLanguage = "en" | "my";
 
 const myanmar: Record<string, string> = {
   "Welcome to VW Markets": "VW Markets မှ ကြိုဆိုပါတယ်",
+  "Connect Wallet": "Wallet ချိတ်ဆက်ရန်",
+  "Connecting wallet…": "Wallet ချိတ်ဆက်နေသည်…",
+  "Connect your wallet. A new account is created automatically on your first visit.": "Wallet ချိတ်ဆက်ပြီး ပိုင်ရှင်ဖြစ်ကြောင်း အတည်ပြုပါ။ ပထမဆုံးဝင်ရောက်ချိန်တွင် အကောင့်အသစ် အလိုအလျောက်ဖွင့်ပေးမည်။",
+  "Your wallet is your account. Returning with the same wallet opens the same account.": "သင့် Wallet သည် သင့်အကောင့်ဖြစ်သည်။ တူညီသော Wallet ဖြင့် ပြန်ဝင်လျှင် မူလအကောင့်သို့ ပြန်ရောက်မည်။",
+  "Wallet confirmation is required. Never share your recovery phrase or private key.": "Wallet အတည်ပြုရန် လိုအပ်သည်။ Recovery phrase နှင့် private key ကို မည်သူ့ကိုမျှ မပေးပါနှင့်။",
+  "Unable to connect your wallet. Please try again.": "Wallet ချိတ်ဆက်၍ မရပါ။ ပြန်စမ်းကြည့်ပါ။",
+  "Admin access": "Admin ဝင်ပေါက်",
+  "Administrator sign in": "Admin အကောင့်ဝင်ရန်",
+  "Use your administrator email and password.": "Admin အီးမေးလ်နှင့် စကားဝှက်ကို အသုံးပြုပါ။",
+  "Wallet sign in": "Wallet ဖြင့် အကောင့်ဝင်ရန်",
   "Please sign-in to your account and start the adventure": "သင့်အကောင့်သို့ ဝင်ရောက်ပါ",
   "Email": "အီးမေးလ်",
   "Password": "စကားဝှက်",
